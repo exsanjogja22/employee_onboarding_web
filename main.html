@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KantorKu - Employee Onboarding</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #4B0082;
+            --accent-yellow: #FFD700;
+            --bg-light: #F8F9FA;
+            --text-dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary-purple);
+            /* Background pattern tipis seperti di gambar */
+            background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 40px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .web-card {
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background-color: var(--primary-purple);
+            color: white;
+            padding: 30px 25px;
+            text-align: left;
+        }
+
+        .header h1 { margin: 0; font-size: 24px; }
+        .header p { margin: 5px 0 0; font-size: 14px; opacity: 0.8; }
+
+        .stepper {
+            display: flex;
+            background: #f1f1f1;
+            padding: 15px;
+            justify-content: space-around;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .step {
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .step.active {
+            color: var(--text-dark);
+            border-bottom: 3px solid var(--accent-yellow);
+            padding-bottom: 5px;
+        }
+        .step-num { background: var(--accent-yellow); color: var(--text-dark); border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+
+        .form-body { padding: 30px; }
+
+        .hidden { display: none; }
+
+        .input-box { margin-bottom: 20px; }
+        .input-box label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #555; }
+        
+        .input-box input, .input-box select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 15px;
+            box-sizing: border-box;
+            background-color: #fcfcfc;
+            transition: 0.3s;
+        }
+
+        .input-box input:focus { border-color: var(--primary-purple); outline: none; box-shadow: 0 0 5px rgba(75,0,130,0.1); }
+
+        .file-upload {
+            border: 2px dashed #ddd;
+            padding: 15px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-yellow);
+            color: var(--text-dark);
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(255, 215, 0, 0.4); }
+
+        .success-state { display: none; text-align: center; padding: 40px; }
+        .success-state i { font-size: 60px; color: #27ae60; margin-bottom: 20px; }
+
+        .checklist-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .checklist-item input {
+            width: auto;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            background: #ffffff;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .btn-submit {
+            flex: 2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="web-card">
+    <div id="onboarding-form">
+        <div class="header">
+            <h1>KantorKu Onboarding</h1>
+            <p>Lengkapi data bergabung Anda untuk proses verifikasi</p>
+        </div>
+
+        <div class="stepper">
+            <div class="step active" data-step="1"><span class="step-num">1</span> Data Karyawan</div>
+            <div class="step" data-step="2"><span class="step-num">2</span> Dokumen Digital</div>
+            <div class="step" data-step="3"><span class="step-num">3</span> Checklist</div>
+            <div class="step" data-step="4"><span class="step-num">4</span> Review</div>
+        </div>
+
+        <div class="form-body">
+            <!-- STEP 1: PENGISIAN DATA KARYAWAN -->
+            <div id="step-1" class="step-panel">
+                <div class="input-box">
+                    <label>Nama Lengkap (Sesuai KTP)</label>
+                    <input type="text" id="fullname" placeholder="Contoh: Budi Santoso">
+                </div>
+
+                <div class="input-box">
+                    <label>Nomor NIK</label>
+                    <input type="number" id="nik" placeholder="16 Digit Nomor KTP">
+                </div>
+
+                <div class="input-box">
+                    <label>Posisi Jabatan</label>
+                    <select id="position">
+                        <option value="">Pilih Posisi...</option>
+                        <option>Software Engineer</option>
+                        <option>Product Manager</option>
+                        <option>HR Specialist</option>
+                    </select>
+                </div>
+
+                <div class="input-box">
+                    <label>Nomor Rekening</label>
+                    <input type="text" id="rekening" placeholder="Contoh: 1234567890">
+                </div>
+
+                <div class="input-box">
+                    <label>Nama Bank</label>
+                    <input type="text" id="bank" placeholder="Contoh: BCA, BRI, Mandiri">
+                </div>
+
+                <div class="input-box">
+                    <label>NPWP</label>
+                    <input type="text" id="npwp" placeholder="Contoh: 12.345.678.9-012.000">
+                </div>
+
+                <div class="input-box">
+                    <label>Kontak Darurat (Nama & No. HP)</label>
+                    <input type="text" id="emergency-contact" placeholder="Contoh: Andi - 0812xxxxxxx">
+                </div>
+
+                <div class="input-box">
+                    <label>Upload KTP / Ijazah / Dokumen Pendukung</label>
+                    <div class="file-upload" id="upload-data-pendukung-display">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span id="data-pendukung-text"> Klik untuk upload (boleh lebih dari satu)</span>
+                        <input type="file" id="data-pendukung-file" style="display:none" multiple>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: UPLOAD DOKUMEN DIGITAL -->
+            <div id="step-2" class="step-panel hidden">
+                <div class="input-box">
+                    <label>Kontrak Kerja</label>
+                    <div class="file-upload" id="upload-kontrak-display">
+                        <i class="fa-solid fa-file-contract"></i>
+                        <span id="kontrak-text"> Klik untuk upload kontrak kerja</span>
+                        <input type="file" id="kontrak-file" style="display:none" accept=".pdf,.doc,.docx">
+                    </div>
+                </div>
+
+                <div class="input-box">
+                    <label>NDA (Non-Disclosure Agreement)</label>
+                    <div class="file-upload" id="upload-nda-display">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span id="nda-text"> Klik untuk upload NDA</span>
+                        <input type="file" id="nda-file" style="display:none" accept=".pdf,.doc,.docx">
+                    </div>
+                </div>
+
+                <div class="input-box">
+                    <label>Surat Pernyataan</label>
+                    <div class="file-upload" id="upload-surat-display">
+                        <i class="fa-solid fa-file-signature"></i>
+                        <span id="surat-text"> Klik untuk upload surat pernyataan</span>
+                        <input type="file" id="surat-file" style="display:none" accept=".pdf,.doc,.docx">
+                    </div>
+                </div>
+
+                <div class="input-box">
+                    <label>TTD Digital</label>
+                    <div class="file-upload" id="upload-ttd-display">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span id="ttd-text"> Klik untuk upload tanda tangan digital</span>
+                        <input type="file" id="ttd-file" style="display:none" accept="image/*,.pdf">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: CHECKLIST ONBOARDING -->
+            <div id="step-3" class="step-panel hidden">
+                <div class="input-box">
+                    <label>Checklist Onboarding</label>
+                    <div class="checklist-group">
+                        <label class="checklist-item">
+                            <input type="checkbox" id="check-laptop">
+                            <span>Sudah menerima laptop / perangkat kerja</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="check-email">
+                            <span>Sudah dibuatkan email kantor</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="check-training">
+                            <span>Sudah mengikuti sesi training awal</span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox" id="check-akses-sistem">
+                            <span>Sudah mendapatkan akses ke sistem internal (HRIS, payroll, dll)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <p style="font-size:13px; color:#777; margin-top:5px;">
+                    Checklist dapat disesuaikan dengan ketentuan onboarding di perusahaan Anda.
+                </p>
+            </div>
+
+            <!-- STEP 4: REVIEW -->
+            <div id="step-4" class="step-panel hidden">
+                <div class="input-box">
+                    <label>Ringkasan Data</label>
+                    <div style="background:#f7f7f7; border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.5;">
+                        <div><strong>Nama:</strong> <span id="review-nama">-</span></div>
+                        <div><strong>NIK:</strong> <span id="review-nik">-</span></div>
+                        <div><strong>Posisi:</strong> <span id="review-posisi">-</span></div>
+                        <div><strong>Rekening:</strong> <span id="review-rekening">-</span></div>
+                        <div><strong>Bank:</strong> <span id="review-bank">-</span></div>
+                        <div><strong>NPWP:</strong> <span id="review-npwp">-</span></div>
+                        <div><strong>Kontak Darurat:</strong> <span id="review-emergency">-</span></div>
+                        <div><strong>Dokumen Pendukung:</strong> <span id="review-data-pendukung">-</span></div>
+                        <div><strong>Kontrak Kerja:</strong> <span id="review-kontrak">-</span></div>
+                        <div><strong>NDA:</strong> <span id="review-nda">-</span></div>
+                        <div><strong>Surat Pernyataan:</strong> <span id="review-surat">-</span></div>
+                        <div><strong>TTD Digital:</strong> <span id="review-ttd">-</span></div>
+                        <div><strong>Checklist Laptop:</strong> <span id="review-laptop">Belum</span></div>
+                        <div><strong>Checklist Email:</strong> <span id="review-email">Belum</span></div>
+                        <div><strong>Checklist Training:</strong> <span id="review-training">Belum</span></div>
+                        <div><strong>Checklist Akses Sistem:</strong> <span id="review-akses-sistem">Belum</span></div>
+                    </div>
+                </div>
+
+                <p style="font-size:13px; color:#777; margin-top:5px;">
+                    Pastikan seluruh data dan dokumen sudah benar sebelum mengirimkan untuk verifikasi HR.
+                </p>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="actions">
+                <button id="btn-prev" class="btn-secondary" onclick="prevStep()" disabled>Kembali</button>
+                <button id="btn-next" class="btn-submit" onclick="nextStep()">
+                    <i class="fa-solid fa-arrow-right-long"></i> Lanjut ke Dokumen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-screen" class="success-state">
+        <i class="fa-solid fa-circle-check"></i>
+        <h2>Data Terkirim!</h2>
+        <p>Terima kasih telah melengkapi data. Tim HR kami akan melakukan verifikasi dalam 1-2 hari kerja.</p>
+        <button class="btn-submit" onclick="location.reload()" style="background: #eee;">Kembali</button>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    const stepElements = document.querySelectorAll('.stepper .step');
+    stepElements.forEach(stepEl => {
+        stepEl.addEventListener('click', () => {
+            const target = Number(stepEl.getAttribute('data-step'));
+            if (target <= currentStep) {
+                showStep(target);
+            }
+        });
+    });
+
+    const dataPendukungDisplay = document.getElementById('upload-data-pendukung-display');
+    const dataPendukungInput = document.getElementById('data-pendukung-file');
+
+    const uploadKontrakDisplay = document.getElementById('upload-kontrak-display');
+    const uploadNdaDisplay = document.getElementById('upload-nda-display');
+    const uploadSuratDisplay = document.getElementById('upload-surat-display');
+    const uploadTtdDisplay = document.getElementById('upload-ttd-display');
+
+    const kontrakInput = document.getElementById('kontrak-file');
+    const ndaInput = document.getElementById('nda-file');
+    const suratInput = document.getElementById('surat-file');
+    const ttdInput = document.getElementById('ttd-file');
+
+    dataPendukungDisplay.addEventListener('click', () => dataPendukungInput.click());
+    uploadKontrakDisplay.addEventListener('click', () => kontrakInput.click());
+    uploadNdaDisplay.addEventListener('click', () => ndaInput.click());
+    uploadSuratDisplay.addEventListener('click', () => suratInput.click());
+    uploadTtdDisplay.addEventListener('click', () => ttdInput.click());
+
+    dataPendukungInput.addEventListener('change', () => {
+        const files = Array.from(dataPendukungInput.files || []);
+        const text = files.length ? ' ' + files.map(f => f.name).join(', ') : ' Klik untuk upload (boleh lebih dari satu)';
+        document.getElementById('data-pendukung-text').textContent = text;
+    });
+
+    kontrakInput.addEventListener('change', () => {
+        const fileName = kontrakInput.files[0]?.name || ' Klik untuk upload kontrak kerja';
+        document.getElementById('kontrak-text').textContent = ' ' + fileName;
+    });
+
+    ndaInput.addEventListener('change', () => {
+        const fileName = ndaInput.files[0]?.name || ' Klik untuk upload NDA';
+        document.getElementById('nda-text').textContent = ' ' + fileName;
+    });
+
+    suratInput.addEventListener('change', () => {
+        const fileName = suratInput.files[0]?.name || ' Klik untuk upload surat pernyataan';
+        document.getElementById('surat-text').textContent = ' ' + fileName;
+    });
+
+    ttdInput.addEventListener('change', () => {
+        const fileName = ttdInput.files[0]?.name || ' Klik untuk upload tanda tangan digital';
+        document.getElementById('ttd-text').textContent = ' ' + fileName;
+    });
+
+    function boolToLabel(value) {
+        return value ? 'Sudah' : 'Belum';
+    }
+
+    function updateReview() {
+        document.getElementById('review-nama').textContent = document.getElementById('fullname').value || '-';
+        document.getElementById('review-nik').textContent = document.getElementById('nik').value || '-';
+        document.getElementById('review-posisi').textContent = document.getElementById('position').value || '-';
+        document.getElementById('review-rekening').textContent = document.getElementById('rekening').value || '-';
+        document.getElementById('review-bank').textContent = document.getElementById('bank').value || '-';
+        document.getElementById('review-npwp').textContent = document.getElementById('npwp').value || '-';
+        document.getElementById('review-emergency').textContent = document.getElementById('emergency-contact').value || '-';
+
+        const dataPendukungFiles = Array.from(dataPendukungInput.files || []);
+        document.getElementById('review-data-pendukung').textContent =
+            dataPendukungFiles.length ? dataPendukungFiles.map(f => f.name).join(', ') : '-';
+
+        document.getElementById('review-kontrak').textContent = kontrakInput.files[0]?.name || 'Belum diupload';
+        document.getElementById('review-nda').textContent = ndaInput.files[0]?.name || 'Belum diupload';
+        document.getElementById('review-surat').textContent = suratInput.files[0]?.name || 'Belum diupload';
+        document.getElementById('review-ttd').textContent = ttdInput.files[0]?.name || 'Belum diupload';
+
+        document.getElementById('review-laptop').textContent = boolToLabel(document.getElementById('check-laptop').checked);
+        document.getElementById('review-email').textContent = boolToLabel(document.getElementById('check-email').checked);
+        document.getElementById('review-training').textContent = boolToLabel(document.getElementById('check-training').checked);
+        document.getElementById('review-akses-sistem').textContent = boolToLabel(document.getElementById('check-akses-sistem').checked);
+    }
+
+    function showStep(step) {
+        currentStep = step;
+
+        for (let i = 1; i <= totalSteps; i++) {
+            const panel = document.getElementById(`step-${i}`);
+            if (panel) {
+                panel.classList.toggle('hidden', i !== step);
+            }
+        }
+
+        stepElements.forEach(el => {
+            const s = Number(el.getAttribute('data-step'));
+            el.classList.toggle('active', s === step);
+        });
+
+        const prevBtn = document.getElementById('btn-prev');
+        const nextBtn = document.getElementById('btn-next');
+
+        prevBtn.disabled = step === 1;
+
+        if (step < totalSteps) {
+            let label;
+            if (step === 1) label = 'Lanjut ke Dokumen Digital';
+            else if (step === 2) label = 'Lanjut ke Checklist';
+            else label = 'Lanjut ke Review';
+            nextBtn.innerHTML = '<i class="fa-solid fa-arrow-right-long"></i> ' + label;
+        } else {
+            updateReview();
+            nextBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Kirim Data Onboarding';
+        }
+    }
+
+    function validateCurrentStep() {
+        if (currentStep === 1) {
+            const name = document.getElementById('fullname').value.trim();
+            const nik = document.getElementById('nik').value.trim();
+            const position = document.getElementById('position').value.trim();
+            const rekening = document.getElementById('rekening').value.trim();
+            const bank = document.getElementById('bank').value.trim();
+
+            if (!name || !nik || !position || !rekening || !bank) {
+                alert('Mohon lengkapi Nama, NIK, Posisi, Nomor Rekening, dan Nama Bank terlebih dahulu.');
+                return false;
+            }
+        }
+
+        if (currentStep === 2) {
+            if (!kontrakInput.files.length) {
+                const ok = confirm('Kontrak kerja belum diupload. Lanjutkan tanpa upload?');
+                if (!ok) return false;
+            }
+        }
+
+        return true;
+    }
+
+    function nextStep() {
+        if (currentStep < totalSteps) {
+            if (!validateCurrentStep()) return;
+            showStep(currentStep + 1);
+        } else {
+            submitForm();
+        }
+    }
+
+    function prevStep() {
+        if (currentStep > 1) {
+            showStep(currentStep - 1);
+        }
+    }
+
+    function submitForm() {
+        const nextBtn = document.getElementById('btn-next');
+        nextBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+        nextBtn.disabled = true;
+        document.getElementById('btn-prev').disabled = true;
+
+        setTimeout(() => {
+            document.getElementById('onboarding-form').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'block';
+        }, 1500);
+    }
+
+    // Tampilkan step awal
+    showStep(1);
+</script>
+
+</body>
+</html>
+
